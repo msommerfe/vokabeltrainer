@@ -12,6 +12,25 @@ export function openEntries(
   return entries.filter((entry) => !isLearned(index, listId, entry.key, direction, threshold));
 }
 
+/**
+ * Für den "once"-Modus: Alle Wörter, die noch nicht in dieser Session bewertet wurden.
+ * Im "until-learned"-Modus: Wie openEntries.
+ */
+export function openEntriesForMode(
+  entries: readonly VocabEntry[],
+  index: ProgressIndex,
+  listId: string,
+  direction: Direction,
+  threshold: number,
+  mode: 'once' | 'until-learned',
+  ratedInSession: ReadonlySet<string>,
+): VocabEntry[] {
+  if (mode === 'once') {
+    return entries.filter((entry) => !ratedInSession.has(entry.key));
+  }
+  return openEntries(entries, index, listId, direction, threshold);
+}
+
 /** Wählt für eine Sitzung höchstens `size` zufällige Elemente; `null` bedeutet alle. */
 export function pickSession<T>(
   open: readonly T[],

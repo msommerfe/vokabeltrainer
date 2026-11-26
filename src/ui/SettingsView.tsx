@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import {
+  isValidMode,
   isValidSessionSize,
   isValidThreshold,
   MAX_THRESHOLD,
@@ -32,6 +33,7 @@ export function SettingsView({ settings, onChange, onDone }: SettingsViewProps) 
       <SettingsGroup
         title="Vokabeln"
         sizeLabel="Wörter pro Sitzung"
+        modeLabel="Lernmodus"
         thresholdLabel="Richtig in Folge bis gelernt"
         value={settings.vocab}
         onChange={(patch) => {
@@ -41,6 +43,7 @@ export function SettingsView({ settings, onChange, onDone }: SettingsViewProps) 
       <SettingsGroup
         title="Übungen"
         sizeLabel="Übungen pro Sitzung"
+        modeLabel="Lernmodus"
         thresholdLabel="Richtig in Folge bis gelöst"
         value={settings.exercises}
         onChange={(patch) => {
@@ -70,12 +73,14 @@ export const EXAMPLE_FILE = 'beispiel-vokabelliste.json';
 function SettingsGroup({
   title,
   sizeLabel,
+  modeLabel,
   thresholdLabel,
   value,
   onChange,
 }: {
   title: string;
   sizeLabel: string;
+  modeLabel: string;
   thresholdLabel: string;
   value: StudySettings;
   onChange: (patch: Partial<StudySettings>) => void;
@@ -94,6 +99,13 @@ function SettingsGroup({
           onChange({ sessionSize });
         }}
       />
+      <ModeField
+        label={modeLabel}
+        value={value.mode}
+        onChange={(mode) => {
+          onChange({ mode });
+        }}
+      />
       <NumberField
         label={thresholdLabel}
         hint={`${String(MIN_THRESHOLD)} bis ${String(MAX_THRESHOLD)}`}
@@ -108,6 +120,37 @@ function SettingsGroup({
         }}
       />
     </fieldset>
+  );
+}
+
+/** Auswahlfeld für den Lernmodus. */
+function ModeField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: 'once' | 'until-learned';
+  onChange: (next: 'once' | 'until-learned') => void;
+}) {
+  const id = useId();
+
+  return (
+    <div className="settings-field">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => {
+          if (isValidMode(event.target.value)) {
+            onChange(event.target.value);
+          }
+        }}
+      >
+        <option value="once">Einmal pro Sitzung</option>
+        <option value="until-learned">Bis zur Schwelle</option>
+      </select>
+    </div>
   );
 }
 

@@ -15,7 +15,10 @@ function memoryStorage() {
 describe('Speicherung der Einstellungen', () => {
   it('liefert eine geänderte Sitzungsgröße nach erneutem Einlesen', () => {
     const storage = memoryStorage();
-    const changed = { ...DEFAULT_SETTINGS, vocab: { sessionSize: 20, threshold: 3 } };
+    const changed = {
+      ...DEFAULT_SETTINGS,
+      vocab: { ...DEFAULT_SETTINGS.vocab, sessionSize: 20, threshold: 3 },
+    };
 
     saveSettings(changed, storage);
 

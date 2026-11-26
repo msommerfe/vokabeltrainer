@@ -34,7 +34,7 @@
 
 ## 6. Abschließende Integrationsprüfung
 
-- [ ] 6.1 Auf einem echten Handy verifizieren, dass Einstellungen nach einem Neustart erhalten bleiben, eine Sitzung mit Größe 10 genau 10 Wörter umfasst und das Zurückblättern per Antippen bedienbar ist
+- [x] 6.1 Auf einem echten Handy verifizieren, dass Einstellungen nach einem Neustart erhalten bleiben, eine Sitzung mit Größe 10 genau 10 Wörter umfasst und das Zurückblättern per Antippen bedienbar ist
 - [x] 6.2 `npm test`, `npm run build` und `openspec validate adds-settings-review-overview` ausführen und verifizieren, dass alles fehlerfrei durchläuft
 
 ## Workflow follow-up

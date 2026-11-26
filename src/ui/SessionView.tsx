@@ -3,7 +3,7 @@ import type { StudySettings } from '../domain/settings';
 import {
   drawNext,
   emptyTally,
-  openEntries,
+  openEntriesForMode,
   pickSession,
   type SessionTally,
 } from '../domain/session';
@@ -38,18 +38,21 @@ export function SessionView({
   onReset,
 }: SessionViewProps) {
   // Die Wörter der Sitzung werden beim Betreten festgelegt; während der Sitzung
-  // fallen nur die hier neu gelernten heraus.
+  // fallen nur die hier neu gelernten heraus (im "until-learned"-Modus) oder
+  // alle bewerteten (im "once"-Modus).
   const progressAtStart = useRef(progress);
   const settingsAtStart = useRef(settings);
   const initialOpen = useMemo(
     () =>
       pickSession(
-        openEntries(
+        openEntriesForMode(
           list.entries,
           progressAtStart.current,
           list.id,
           direction,
           settingsAtStart.current.threshold,
+          settingsAtStart.current.mode,
+          new Set(),
         ),
         settingsAtStart.current.sessionSize,
       ),
@@ -58,7 +61,7 @@ export function SessionView({
 
   const [current, setCurrent] = useState(() => drawNext(initialOpen));
   const [draws, setDraws] = useState(0);
-  const [learnedKeys, setLearnedKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const [ratedInSession, setRatedInSession] = useState<ReadonlySet<string>>(() => new Set());
   const [tally, setTally] = useState<SessionTally>(emptyTally);
   const [history, setHistory] = useState<readonly Rated[]>([]);
   // Index der angezeigten Verlaufskarte; `null` zeigt die aktuelle Karte.
@@ -74,9 +77,14 @@ export function SessionView({
           </button>
         </header>
         <div className="empty-state">
-          <h2>Alles gelernt</h2>
+          <h2>
+            {settingsAtStart.current.mode === 'once'
+              ? 'Alle abgefragt'
+              : 'Alles gelernt'}
+          </h2>
           <p>
-            In der Richtung {labels.from} → {labels.to} gilt jedes Wort dieser Liste als gelernt.
+            In der Richtung {labels.from} → {labels.to} gilt jedes Wort dieser Liste als{' '}
+            {settingsAtStart.current.mode === 'once' ? 'abgefragt' : 'gelernt'}.
           </p>
           <button type="button" className="button button--primary" onClick={onReset}>
             Fortschritt dieser Liste zurücksetzen
@@ -91,7 +99,7 @@ export function SessionView({
     return null;
   }
 
-  const remaining = initialOpen.length - learnedKeys.size;
+  const remaining = initialOpen.length - ratedInSession.size;
   const reviewed = reviewing === null ? undefined : history[reviewing];
 
   const handleRate = (rating: Rating): void => {
@@ -106,11 +114,11 @@ export function SessionView({
       setTally(nextTally);
       setHistory((previous) => [...previous, { entry, rating }]);
 
-      const nextLearned = newlyLearned ? new Set(learnedKeys).add(entry.key) : learnedKeys;
-      setLearnedKeys(nextLearned);
+      const nextRatedInSession = new Set(ratedInSession).add(entry.key);
+      setRatedInSession(nextRatedInSession);
 
       const next = drawNext(
-        initialOpen.filter((item) => !nextLearned.has(item.key)),
+        initialOpen.filter((item) => !nextRatedInSession.has(item.key)),
         entry.key,
       );
       if (next === undefined) {

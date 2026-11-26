@@ -2,6 +2,8 @@
 export interface StudySettings {
   /** Anzahl verschiedener Elemente pro Sitzung; `null` bedeutet alle. */
   sessionSize: number | null;
+  /** Lernmodus: 'once' = einmal pro Session, 'until-learned' = bis Schwelle erreicht */
+  mode: 'once' | 'until-learned';
   /** Richtige Antworten in Folge, bis ein Element als gelernt gilt. */
   threshold: number;
 }
@@ -14,9 +16,13 @@ export interface Settings {
 export const MIN_THRESHOLD = 1;
 export const MAX_THRESHOLD = 10;
 
+export function isValidMode(value: unknown): value is 'once' | 'until-learned' {
+  return value === 'once' || value === 'until-learned';
+}
+
 export const DEFAULT_SETTINGS: Settings = {
-  vocab: { sessionSize: null, threshold: 3 },
-  exercises: { sessionSize: null, threshold: 1 },
+  vocab: { sessionSize: null, mode: 'once', threshold: 1 },
+  exercises: { sessionSize: null, mode: 'once', threshold: 1 },
 };
 
 export function isValidThreshold(value: unknown): value is number {
@@ -35,9 +41,11 @@ export function isValidSessionSize(value: unknown): value is number | null {
 function parseStudy(raw: unknown, fallback: StudySettings): StudySettings {
   const record = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
   const sessionSize = record['sessionSize'];
+  const mode = record['mode'];
   const threshold = record['threshold'];
   return {
     sessionSize: isValidSessionSize(sessionSize) ? sessionSize : fallback.sessionSize,
+    mode: isValidMode(mode) ? mode : fallback.mode,
     threshold: isValidThreshold(threshold) ? threshold : fallback.threshold,
   };
 }

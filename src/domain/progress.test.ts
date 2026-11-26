@@ -30,7 +30,7 @@ const context = { listId: LIST, entryKey: 'haus|house', direction: 'a-to-b' as D
 
 describe('applyRating', () => {
   it('erhöht eine Serie von 1 auf 2', () => {
-    const result = applyRating(record('haus|house', 'a-to-b', 1, false), 'known', context);
+    const result = applyRating(record('haus|house', 'a-to-b', 1, true), 'known', context, 3);
 
     expect(result.streak).toBe(2);
     expect(result.learned).toBe(false);
@@ -55,12 +55,12 @@ describe('applyRating', () => {
   });
 
   it('gilt erst ab der dritten Antwort als gelernt', () => {
-    const first = applyRating(undefined, 'known', context);
-    const second = applyRating(first, 'known', context);
+    const first = applyRating(undefined, 'known', context, 3);
+    const second = applyRating(first, 'known', context, 3);
 
     expect(first.learned).toBe(false);
     expect(second.learned).toBe(false);
-    expect(applyRating(second, 'known', context).learned).toBe(true);
+    expect(applyRating(second, 'known', context, 3).learned).toBe(true);
   });
 });
 

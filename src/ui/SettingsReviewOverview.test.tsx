@@ -57,7 +57,7 @@ describe('SettingsView', () => {
     const size = screen.getByLabelText<HTMLInputElement>('Wörter pro Sitzung');
     expect(size.value).toBe('');
     expect(size.placeholder).toBe('alle');
-    expect(screen.getByLabelText<HTMLInputElement>('Richtig in Folge bis gelernt').value).toBe('3');
+    expect(screen.getByLabelText<HTMLInputElement>('Richtig in Folge bis gelernt').value).toBe('1');
     expect(screen.getByLabelText<HTMLInputElement>('Übungen pro Sitzung').value).toBe('');
     expect(screen.getByLabelText<HTMLInputElement>('Richtig in Folge bis gelöst').value).toBe('1');
   });
@@ -71,14 +71,14 @@ describe('SettingsView', () => {
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith({
       ...DEFAULT_SETTINGS,
-      vocab: { sessionSize: 20, threshold: 3 },
+      vocab: { ...DEFAULT_SETTINGS.vocab, sessionSize: 20 },
     });
   });
 
   it('versteht ein geleertes Feld als "alle"', () => {
     const onChange = renderSettings({
       ...DEFAULT_SETTINGS,
-      exercises: { sessionSize: 5, threshold: 1 },
+      exercises: { ...DEFAULT_SETTINGS.exercises, sessionSize: 5 },
     });
     const size = screen.getByLabelText('Übungen pro Sitzung');
 
@@ -105,7 +105,7 @@ describe('SettingsView', () => {
     fireEvent.blur(threshold);
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(threshold.value).toBe('3');
+    expect(threshold.value).toBe('1');
   });
 });
 
@@ -117,7 +117,7 @@ describe('begrenzte Sitzung', () => {
         list={makeList([entry(0), entry(1), entry(2)])}
         direction="a-to-b"
         progress={new Map()}
-        settings={{ sessionSize: 1, threshold: 3 }}
+        settings={{ sessionSize: 1, mode: 'until-learned', threshold: 3 }}
         onRate={vi.fn(() => Promise.resolve({ newlyLearned: true }))}
         onFinish={onFinish}
         onLeave={vi.fn()}
@@ -147,7 +147,7 @@ describe('begrenzte Sitzung', () => {
       <ExerciseSessionView
         list={makeList([entry(0)], exercises)}
         progress={new Map()}
-        settings={{ sessionSize: 1, threshold: 1 }}
+        settings={{ sessionSize: 1, mode: 'until-learned', threshold: 1 }}
         onAnswer={vi.fn((_key: string, correct: boolean) => Promise.resolve({ newlySolved: correct }))}
         onFinish={onFinish}
         onLeave={vi.fn()}
