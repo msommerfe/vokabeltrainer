@@ -13,7 +13,7 @@ export function openEntries(
 }
 
 /**
- * Für den "once"-Modus: Alle Wörter, die noch nicht in dieser Session bewertet wurden.
+ * Für den "once"-Modus: Alle nicht gelernten Wörter, die noch nicht in dieser Session bewertet wurden.
  * Im "until-learned"-Modus: Wie openEntries.
  */
 export function openEntriesForMode(
@@ -25,10 +25,11 @@ export function openEntriesForMode(
   mode: 'once' | 'until-learned',
   ratedInSession: ReadonlySet<string>,
 ): VocabEntry[] {
+  const open = openEntries(entries, index, listId, direction, threshold);
   if (mode === 'once') {
-    return entries.filter((entry) => !ratedInSession.has(entry.key));
+    return open.filter((entry) => !ratedInSession.has(entry.key));
   }
-  return openEntries(entries, index, listId, direction, threshold);
+  return open;
 }
 
 /** Wählt für eine Sitzung höchstens `size` zufällige Elemente; `null` bedeutet alle. */

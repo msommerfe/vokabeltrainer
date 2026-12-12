@@ -77,14 +77,9 @@ export function SessionView({
           </button>
         </header>
         <div className="empty-state">
-          <h2>
-            {settingsAtStart.current.mode === 'once'
-              ? 'Alle abgefragt'
-              : 'Alles gelernt'}
-          </h2>
+          <h2>Alles gelernt</h2>
           <p>
-            In der Richtung {labels.from} → {labels.to} gilt jedes Wort dieser Liste als{' '}
-            {settingsAtStart.current.mode === 'once' ? 'abgefragt' : 'gelernt'}.
+            In der Richtung {labels.from} → {labels.to} gilt jedes Wort dieser Liste als gelernt.
           </p>
           <button type="button" className="button button--primary" onClick={onReset}>
             Fortschritt dieser Liste zurücksetzen

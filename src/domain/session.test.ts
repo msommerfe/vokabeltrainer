@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyRating, indexProgress } from './progress';
-import { drawNext, openEntries } from './session';
+import { drawNext, openEntries, openEntriesForMode } from './session';
 import type { Direction, VocabEntry } from './types';
 import { createMemoryStore } from '../storage/memory';
 
@@ -10,6 +10,20 @@ const DIRECTION: Direction = 'a-to-b';
 function entry(index: number): VocabEntry {
   return { key: `wort${index}|word${index}`, wordA: `Wort${index}`, wordB: `word${index}`, examples: [] };
 }
+
+describe('openEntriesForMode', () => {
+  it('nimmt im "once"-Modus keine bereits gelernten Wörter in eine neue Sitzung', () => {
+    const entries = [entry(0), entry(1), entry(2)];
+    const learned = { listId: LIST, entryKey: entry(0).key, direction: DIRECTION, now: 1 };
+    const index = indexProgress([
+      applyRating(applyRating(undefined, 'known', learned), 'known', learned),
+    ]);
+
+    const open = openEntriesForMode(entries, index, LIST, DIRECTION, 2, 'once', new Set());
+
+    expect(open.map((item) => item.key)).toEqual([entry(1).key, entry(2).key]);
+  });
+});
 
 describe('abgebrochene Sitzung', () => {
   it('behält den Fortschritt der bis dahin bewerteten Wörter', async () => {
